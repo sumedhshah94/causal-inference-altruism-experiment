@@ -1,9 +1,10 @@
-# Motivating Altruistic Behavior Through Surveys
+# Motivating Altruistic Behavior: A Causal Inference Experiment
 
-Team project for Berkeley MIDS W241 (Experiments and Causal Inference), Fall 2022.
-Team: Sumedh Shah, Devashish Kulkarni, Ryan Wilson.
+**TL;DR:** In a randomized experiment (n=300), telling participants their puzzle work would help students did not significantly change how many puzzles they completed or how accurately. This is a null result, reported with a power analysis and limitations.
 
-Can altruistic behavior be motivated by outlining clear benefits for others? This project tests that question with a randomized experiment: participants solve puzzles for a financial reward, and the treatment group is told their work helps elementary and middle school students.
+Team project (Berkeley MIDS W241, Experiments and Causal Inference) by Sumedh Shah, Devashish Kulkarni, and Ryan Wilson. Forked from drkulkarni236/W241FinalProject_AltruisticBehavior.
+
+**My contribution:** regression modeling and statistical inference in R, including treatment effect estimation, a heterogeneous treatment effect test by ethnicity, and interpretation of the null result and limitations.
 
 ## Research question
 
@@ -36,13 +37,63 @@ No statistically significant average treatment effect on either outcome — the 
 - A guaranteed reward (rather than a raffle) for completing all puzzles correctly could sharpen the contrast between the financial motivation in control and the altruistic motivation in treatment.
 - The 4-minute time limit worked fairly well, but further piloting could find a better balance between completing puzzles and solving them correctly.
 
-## Reports
+## Reports and Presentation
 
 - [Final project report (PDF)](W241%20Final%20Project%20Report.pdf)
 - [Data analysis (PDF)](DataAnalysis.pdf)
 - [Power analysis (PDF)](PowerAnalysis.pdf)
 
-## Files in this repo
+## Reproduce this
+
+### Setup
+
+No R version is pinned in this repo (no `renv.lock` or `DESCRIPTION`), so use a
+current R with RStudio / R Markdown. Install the packages both `.Rmd` files load:
+
+```r
+install.packages(c("data.table", "sandwich", "lmtest", "stargazer", "ggplot2", "knitr"))
+```
+
+`EDA.ipynb` is Python only (pandas, NumPy, Matplotlib, Seaborn) — optional, see below.
+
+### Run order
+
+1. **Power analysis first** — knit `PowerAnalysis.Rmd` (dated Sep 29, 2022).
+   This ran *before* the experiment. It uses simulated data only — 1,000
+   simulated participants, 1,000 simulations per sample size, across the three
+   effect-size / dispersion scenarios in the file — and produces the power curves.
+   It reads no CSV.
+2. **Data analysis second** — knit `DataAnalysis.Rmd` (dated Nov 27, 2022).
+   This reads `w241_project_dataset.csv`, cleans it, and runs the regressions
+   with heteroskedasticity-robust standard errors (`vcovHC`, HC1 via `sandwich`).
+   Both files set `set.seed(42)`.
+3. **EDA (optional)** — run `EDA.ipynb` last. It reads
+   `w241_updated_dataset.csv`, the cleaned file produced in step 2.
+
+Knit in RStudio, or from R with `rmarkdown::render("PowerAnalysis.Rmd")` and
+`rmarkdown::render("DataAnalysis.Rmd")`. Output is PDF in both cases.
+
+### The two CSVs
+
+| | `w241_project_dataset.csv` | `w241_updated_dataset.csv` |
+|---|---|---|
+| Rows | 302 responses | 301 responses |
+| Columns | `PROLIFIC_PID, treatment, age, sex, ethnicity, score, num_completed` | `treatment, age, sex, ethnicityAsian, num_completed, accuracy` |
+| What it is | Raw Prolific export | Cleaned analysis file |
+
+The cleaning in `DataAnalysis.Rmd` does three things: drops rows with missing
+values, replaces `DATA_EXPIRED` / `CONSENT_REVOKED` with `NA`, and derives two
+new columns — `accuracy = score / num_completed` (0 if none completed) and
+`ethnicityAsian` (1 = Asian, 0 = non-Asian). It drops `PROLIFIC_PID` and `score`,
+which are no longer needed once accuracy is computed.
+
+One caveat if you re-run it: the `write.csv()` line that would regenerate
+`w241_updated_dataset.csv` is commented out in `DataAnalysis.Rmd`, and it
+points to a hardcoded `/home/rstudio/W241FinalProject/` path. Re-knitting
+reproduces the tables and figures, but it will not overwrite the updated CSV
+unless you uncomment that line and point it at this folder.
+
+## Repository Structure
 
 - `W241 Final Project Report.pdf` — full final report
 - `DataAnalysis.Rmd` / `DataAnalysis.pdf` — analysis in R (regressions with robust standard errors, covariate balance, outcome distributions)
