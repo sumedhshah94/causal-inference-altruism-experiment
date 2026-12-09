@@ -1,16 +1,16 @@
 # Motivating Altruistic Behavior: A Causal Inference Experiment
 
-**TL;DR:** In a randomized experiment (n=300), telling participants their puzzle work would help students did not significantly change how many puzzles they completed or how accurately. This is a null result, reported with a power analysis and limitations.
+**TL;DR:** A randomized controlled experiment (n = 301 analyzed) investigating whether altruistic messaging influences task completion and accuracy. Telling participants their work would help elementary and middle school students did not significantly change puzzle completion (−0.20 puzzles, 95% CI [−0.47, +0.08], p = 0.17) or accuracy (+4.3 percentage points, 95% CI [−2.8 pp, +11.5 pp], p = 0.23). Regression analysis with robust standard errors detected no statistically significant average treatment effects.
 
 Team project (Berkeley MIDS W241, Experiments and Causal Inference) by Sumedh Shah, Devashish Kulkarni, and Ryan Wilson. Forked from drkulkarni236/W241FinalProject_AltruisticBehavior.
 
 **My contribution:** regression modeling and statistical inference in R, including treatment effect estimation, a heterogeneous treatment effect test by ethnicity, and interpretation of the null result and limitations.
 
-## Research question
+## Research question & Hypothesis
 
 Can we motivate altruistic behavior by outlining clear benefits for others?
 
-We hypothesized that participants given altruistic survey instructions would attempt more puzzles than participants given general instructions. We also hypothesized that participants of Asian ethnicity — from more collectivist cultures — would complete more puzzles under treatment, and we tested for that heterogeneous treatment effect.
+We hypothesized that participants given altruistic survey instructions would attempt more puzzles than participants given general instructions. Motivated by prior research on collectivism and altruistic behavior, we also explored whether treatment effects differed by ethnicity, recognizing that ethnicity is an imperfect proxy for cultural orientation.
 
 ## Experiment
 
@@ -35,24 +35,24 @@ We hypothesized that participants given altruistic survey instructions would att
 
 ## Analysis
 
-- **Balance check:** compared age, sex, and ethnicity distributions across treatment and control to verify randomization.
-- **Models:** for each outcome, (1) treatment only, (2) treatment plus covariates (age, sex, ethnicity), and (3) treatment plus covariates plus a treatment × Asian-ethnicity interaction to test the hypothesized heterogeneous effect. All models use robust standard errors.
+- **Balance check:** compared age, sex, and ethnicity distributions across treatment and control to assess covariate balance following randomization.
+- **Models:** for each outcome, (1) treatment only, (2) treatment plus covariates (age, sex, ethnicity), and (3) treatment plus covariates plus a treatment × Asian-ethnicity interaction to test the hypothesized heterogeneous effect. All models use robust standard errors (HC1). Treatment-only models use n = 301; covariate models use n = 298 after dropping 3 rows with missing age/sex.
 - **Exploratory:** chi-squared goodness-of-fit test on the number of participants completing all 5 puzzles in each group.
 
 ## Results
 
-The main finding is a null result: no statistically significant average treatment effect on either outcome.
+The experiment did not detect a statistically significant average treatment effect on either primary outcome.
 
 | Outcome | Control baseline | Estimated effect | 95% CI | p-value |
 |---|---|---|---|---|
 | Puzzles completed | 3.60 | -0.196 | [-0.47, +0.08] | 0.17 |
 | Accuracy | 71.9% | +4.3 pp | [-2.8 pp, +11.5 pp] | 0.23 |
 
-Estimates are from the treatment-only models (model 1), n = 301, with robust (HC1) standard errors: 0.14 puzzles for puzzles completed, 3.6 pp for accuracy. The confidence intervals rule out a +0.5 puzzle benefit — the low-effect scenario the power analysis was designed around — and accuracy gains above +11.5 pp, as well as effects below -0.47 puzzles / -2.8 pp.
+Estimates are from the treatment-only models (model 1), n = 301, with robust (HC1) standard errors: 0.14 puzzles for puzzles completed, 3.6 pp for accuracy. The 95% confidence interval excludes the hypothesized +0.5 puzzle benefit — the low-effect scenario the power analysis was designed around — and accuracy gains above +11.5 pp, as well as effects below -0.47 puzzles / -2.8 pp.
 
-- No statistically significant heterogeneous treatment effect was detected by ethnicity (Asian vs. non-Asian). The Asian subgroup was small (n = 33; 16 treatment, 17 control), so this test had limited power. Interaction terms: -0.29 puzzles, p = 0.45; -6.1 pp accuracy, p = 0.54.
+- No statistically significant heterogeneous treatment effect was detected by ethnicity (Asian vs. non-Asian). The Asian subgroup size was small (n = 33; 16 treatment, 17 control), so this test may have limited statistical power. Interaction terms: -0.29 puzzles, p = 0.45; -6.1 pp accuracy, p = 0.54.
 - Exploratory: fewer treatment participants completed all 5 puzzles (29 vs. 43, p = 0.099, exploratory, not significant at the 5% level), while more completed 2–4, which suggests a possible speed-versus-care tradeoff worth testing.
-- Age, sex, and ethnicity did not materially change the treatment estimates. Asian participants were more accurate overall (+8.8 pp in the covariate model, p = 0.087; +11.8 pp in the interaction model, p = 0.075) — a small subgroup (n = 33), significant only at the 10% level, not at 5%.
+- Age, sex, and ethnicity did not materially change the treatment estimates. Exploratory regression estimates suggested higher accuracy among Asian participants (+8.8 pp in the covariate model, p = 0.087; +11.8 pp in the interaction model, p = 0.075) — a small subgroup (n = 33), significant only at the 10% level, not at 5%.
 
 ## Limitations and future work
 
@@ -71,57 +71,95 @@ Estimates are from the treatment-only models (model 1), n = 301, with robust (HC
 
 ### Setup
 
-No R version is pinned in this repo (no `renv.lock` or `DESCRIPTION`), so use a
-current R with RStudio / R Markdown. Install the packages both `.Rmd` files load:
+The analysis uses R and R Markdown. The original R version
+and package versions were not pinned.
+
+Install the required packages:
 
 ```r
-install.packages(c("data.table", "sandwich", "lmtest", "stargazer", "ggplot2", "knitr"))
+install.packages(c(
+  "data.table", "sandwich", "lmtest", "stargazer",
+  "ggplot2", "knitr", "rmarkdown"
+))
 ```
 
-`EDA.ipynb` is Python only (pandas, NumPy, Matplotlib, Seaborn) — optional, see below.
+PDF rendering requires a LaTeX installation, such as TinyTeX:
 
-### Run order
+```r
+install.packages("tinytex")
+tinytex::install_tinytex()
+```
 
-1. **Power analysis first** — knit `PowerAnalysis.Rmd` (dated Sep 29, 2022).
-   This ran *before* the experiment. It uses simulated data only — 1,000
-   simulated participants, 1,000 simulations per sample size, across the three
-   effect-size / dispersion scenarios in the file — and produces the power curves.
-   It reads no CSV.
-2. **Data analysis second** — knit `DataAnalysis.Rmd` (dated Nov 27, 2022).
-   This reads `w241_project_dataset.csv`, cleans it, and runs the regressions
-   with heteroskedasticity-robust standard errors (`vcovHC`, HC1 via `sandwich`).
-   Both files set `set.seed(42)`.
-3. **EDA (optional)** — run `EDA.ipynb` last. It reads
-   `w241_updated_dataset.csv`, the cleaned file produced in step 2.
+Alternatively, render the notebooks to HTML.
 
-Knit in RStudio, or from R with `rmarkdown::render("PowerAnalysis.Rmd")` and
-`rmarkdown::render("DataAnalysis.Rmd")`. Output is PDF in both cases.
+### Run Order
 
-### The two CSVs
+1. **PowerAnalysis.Rmd** — Pre-experiment simulation-based
+   power analysis across three effect-size scenarios.
+2. **DataAnalysis.Rmd** — Data cleaning, covariate balance
+   assessment, regression modeling, and treatment effect
+   estimation using HC1 robust standard errors.
+3. **EDA.ipynb (optional)** — Exploratory analysis of the
+   cleaned dataset using Python.
 
-| | `w241_project_dataset.csv` | `w241_updated_dataset.csv` |
-|---|---|---|
-| Rows | 302 responses | 301 responses |
-| Columns | `PROLIFIC_PID, treatment, age, sex, ethnicity, score, num_completed` | `treatment, age, sex, ethnicityAsian, num_completed, accuracy` |
-| What it is | Raw Prolific export | Cleaned analysis file |
+Both R Markdown files use `set.seed(42)`.
 
-The cleaning in `DataAnalysis.Rmd` does three things: drops rows with missing
-values, replaces `DATA_EXPIRED` / `CONSENT_REVOKED` with `NA`, and derives two
-new columns — `accuracy = score / num_completed` (0 if none completed) and
-`ethnicityAsian` (1 = Asian, 0 = non-Asian). It drops `PROLIFIC_PID` and `score`,
-which are no longer needed once accuracy is computed.
+Run from RStudio or render directly from R:
 
-One caveat if you re-run it: the `write.csv()` line that would regenerate
-`w241_updated_dataset.csv` is commented out in `DataAnalysis.Rmd`, and it
-points to a hardcoded `/home/rstudio/W241FinalProject/` path. Re-knitting
-reproduces the tables and figures, but it will not overwrite the updated CSV
-unless you uncomment that line and point it at this folder.
+```r
+rmarkdown::render("PowerAnalysis.Rmd")
+rmarkdown::render("DataAnalysis.Rmd")
+```
 
-Note: `DataAnalysis.pdf` in this repo is an older exploratory version — it runs
-extra `score` regressions and contains no accuracy regressions. The results
-table above is from the treatment-only models in `DataAnalysis.Rmd`, recomputed
-on the shipped CSVs (n = 301, HC1 robust SEs), which match the final report's
-point estimates (-0.196 puzzles, +4.3 pp accuracy).
+### Sample Size
+
+The original recruitment target was 300 participants.
+The historical dataset contained **303 responses** — verified by counting
+rows and distinct `PROLIFIC_PID` values (303 distinct, no duplicates).
+An earlier version of this README said 302; that was a miscount.
+
+- 303 responses received (152 control, 151 treatment)
+- − 2 rows with all demographics missing (`NA` age/sex/ethnicity)
+- **= 301 analyzed (151 control, 150 treatment)**
+
+The reason for the 3 additional responses over the 300 target could not be
+verified from the available recruitment records.
+
+### Data quality note — revision pending
+
+A reproducibility review found a data-handling issue in the original
+analysis, and it is not yet fixed in the files in this repo.
+
+The raw file contains 11 rows flagged by Prolific in the age, sex, and/or
+ethnicity columns: 10 `DATA_EXPIRED` (5 control, 5 treatment) and
+1 `CONSENT_REVOKED` (1 treatment). The current cleaning code replaces
+those values with `NA` after `na.omit()`, so the flagged rows keep their
+outcome data and are included in the n = 301 analysis above. The raw file
+also contains `PROLIFIC_PID` for all 303 participants.
+
+Revised estimates excluding those 11 rows, and a de-identified dataset
+without participant identifiers, are pending. The Results section above
+is the original n = 301 version, not a revised version.
+
+### Regenerating the cleaned dataset
+
+In `DataAnalysis.Rmd` as shipped, the CSV export is commented out and
+points to a hardcoded path (`/home/rstudio/W241FinalProject/`). To
+regenerate the cleaned dataset, uncomment it and use a relative path:
+
+```r
+write.csv(d, file = "w241_updated_dataset.csv", row.names = FALSE)
+```
+
+`row.names = FALSE` matters: the shipped `w241_updated_dataset.csv` has a
+leading `Unnamed: 0` column, which is the row names `write.csv()` adds by
+default.
+
+### Historical Analysis Files
+
+`DataAnalysis.pdf` represents an earlier exploratory analysis and does not
+contain the final accuracy regressions. Refer to `DataAnalysis.Rmd` for the
+updated methodology.
 
 ## Repository Structure
 
@@ -129,5 +167,5 @@ point estimates (-0.196 puzzles, +4.3 pp accuracy).
 - `DataAnalysis.Rmd` / `DataAnalysis.pdf` — analysis in R (regressions with robust standard errors, covariate balance, outcome distributions)
 - `PowerAnalysis.Rmd` / `PowerAnalysis.pdf` — pre-experiment power analysis across three scenarios
 - `EDA.ipynb` — exploratory data analysis
-- `w241_project_dataset.csv` — survey responses from Prolific (treatment, age, sex, ethnicity, score, puzzles completed)
+- `w241_project_dataset.csv` — survey responses from Prolific (treatment, age, sex, ethnicity, score, puzzles completed) — contains `PROLIFIC_PID`; see Data quality note above
 - `w241_updated_dataset.csv` — updated dataset used in later analysis
