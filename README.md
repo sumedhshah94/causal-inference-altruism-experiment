@@ -17,18 +17,42 @@ We hypothesized that participants given altruistic survey instructions would att
 - **Design:** Posttest-only control group design. Participants were randomly assigned to treatment or control by Qualtrics.
 - **Participants:** 300 recruited through Prolific, Nov 17, 2022. Mean age ~30. Paid ~$1.00 each (Prolific's recommended $12.00/hr rate, ~5 minutes), plus a raffle for two $50 Amazon gift cards for participants who answered all puzzles correctly.
 - **Task:** Five "Factor 24" puzzles in 4 minutes — use addition, subtraction, multiplication, and/or division on four 1-digit numbers to make 24. Puzzles increased in difficulty; participants could answer in any order.
-- **Treatment:** The treatment group's instructions included a statement on the benefit of the task for elementary and middle school students. The control group's instructions had no such statement. Everything else was identical.
+- **Treatment:** The treatment added a statement about the task's benefit for elementary and middle school students. The exact prompts are below — the treatment prompt differs from the control in three places: an ed-tech cover story, a line about training an algorithm to give students real-time feedback, and a line about why answering all 5 puzzles helps.
 - **Outcomes:** Number of puzzles completed, and accuracy (fraction of attempted puzzles answered correctly). Age, sex, and ethnicity were recorded as covariates.
 - **Power analysis:** Done before the experiment across three effect-size/dispersion scenarios. A sample of at least 75 was needed for 0.8 power in the worst-case scenario; the study recruited 300.
 
+![Experiment flow diagram — posttest-only control group design: recruitment (n = 300), randomization, treatment (n = 150) and control (n = 150), then measurement in both groups. Figure 3 in the final report.](assets/w241_experiment_flow.png)
+
+*Figure 3 from the final report. Note: the diagram shows 150 per group as recruited; the analysis sample is n = 301 (151 control, 150 treatment) after cleaning — see Reproduce this.*
+
+### Survey prompts (verbatim, Figure 1 in the final report)
+
+**Control prompt:**
+> Thank you for participating in our survey. We are asking that you complete up to 5 puzzles in 4 minutes. If you correctly answer all 5 puzzles, you will be entered into a raffle to win a $50 Amazon gift card.
+
+**Treatment prompt:**
+> Thank you for participating in our survey. We work in ed-tech and are developing a natural language processing math app for elementary and middle school mathematics. Your responses will help us train our algorithm to help provide real time feedback to students as they work on our platform. We are asking to complete up to 5 puzzles in 4 minutes. Answering all 5 puzzles will provide us a diverse set of responses to provide meaningful feedback to the students using our platform. If you answer all 5 puzzles correctly, you will also be entered into a raffle to win a $50 Amazon gift card.
+
+## Analysis
+
+- **Balance check:** compared age, sex, and ethnicity distributions across treatment and control to verify randomization.
+- **Models:** for each outcome, (1) treatment only, (2) treatment plus covariates (age, sex, ethnicity), and (3) treatment plus covariates plus a treatment × Asian-ethnicity interaction to test the hypothesized heterogeneous effect. All models use robust standard errors.
+- **Exploratory:** chi-squared goodness-of-fit test on the number of participants completing all 5 puzzles in each group.
+
 ## Results
 
-No statistically significant average treatment effect on either outcome — the honest headline of this project is a null result.
+The main finding is a null result: no statistically significant average treatment effect on either outcome.
 
-- **Puzzles completed:** Average treatment effect −0.196 puzzles (not significant), against a baseline of 3.60 puzzles completed.
-- **Accuracy:** Average treatment effect +4.3 percentage points (not significant), against a baseline accuracy of 71.9%.
-- **An interesting pattern underneath the null:** More participants in the control group completed all 5 puzzles (43 vs. 29 in treatment; chi-squared p = 0.099 for that split), while more treatment participants completed 2, 3, or 4 puzzles. One reading: control participants pushed to finish everything for the raffle, while treatment participants took more care on the puzzles they did attempt.
-- **Covariates:** Age, sex, and ethnicity added almost no explained variance. Participants of Asian ethnicity answered more accurately overall (+8.8 to +11.8 percentage points, p < 0.1), but there was no heterogeneous treatment effect for Asian participants — contrary to the hypothesis.
+| Outcome | Control baseline | Estimated effect | 95% CI | p-value |
+|---|---|---|---|---|
+| Puzzles completed | 3.60 | -0.196 | [-0.47, +0.08] | 0.17 |
+| Accuracy | 71.9% | +4.3 pp | [-2.8 pp, +11.5 pp] | 0.23 |
+
+Estimates are from the treatment-only models (model 1), n = 301, with robust (HC1) standard errors: 0.14 puzzles for puzzles completed, 3.6 pp for accuracy. The confidence intervals rule out a +0.5 puzzle benefit — the low-effect scenario the power analysis was designed around — and accuracy gains above +11.5 pp, as well as effects below -0.47 puzzles / -2.8 pp.
+
+- No statistically significant heterogeneous treatment effect was detected by ethnicity (Asian vs. non-Asian). The Asian subgroup was small (n = 33; 16 treatment, 17 control), so this test had limited power. Interaction terms: -0.29 puzzles, p = 0.45; -6.1 pp accuracy, p = 0.54.
+- Exploratory: fewer treatment participants completed all 5 puzzles (29 vs. 43, p = 0.099, exploratory, not significant at the 5% level), while more completed 2–4, which suggests a possible speed-versus-care tradeoff worth testing.
+- Age, sex, and ethnicity did not materially change the treatment estimates. Asian participants were more accurate overall (+8.8 pp in the covariate model, p = 0.087; +11.8 pp in the interaction model, p = 0.075) — a small subgroup (n = 33), significant only at the 10% level, not at 5%.
 
 ## Limitations and future work
 
@@ -92,6 +116,12 @@ One caveat if you re-run it: the `write.csv()` line that would regenerate
 points to a hardcoded `/home/rstudio/W241FinalProject/` path. Re-knitting
 reproduces the tables and figures, but it will not overwrite the updated CSV
 unless you uncomment that line and point it at this folder.
+
+Note: `DataAnalysis.pdf` in this repo is an older exploratory version — it runs
+extra `score` regressions and contains no accuracy regressions. The results
+table above is from the treatment-only models in `DataAnalysis.Rmd`, recomputed
+on the shipped CSVs (n = 301, HC1 robust SEs), which match the final report's
+point estimates (-0.196 puzzles, +4.3 pp accuracy).
 
 ## Repository Structure
 
